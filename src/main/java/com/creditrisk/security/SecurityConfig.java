@@ -1,0 +1,31 @@
+package com.creditrisk.security;
+
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.web.SecurityFilterChain;
+
+@Configuration
+public class SecurityConfig {
+	
+	@Bean
+	public PasswordEncoder passwordEncoder() {
+	    return new org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder();
+	}
+
+    @Bean
+    public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+
+        http.csrf(csrf -> csrf.disable());
+
+        http.authorizeHttpRequests(auth -> auth
+        		.requestMatchers("/api/auth/**").permitAll() // Au lieu de "/auth/**"
+                //.requestMatchers("/auth/**").permitAll()  // Register & Login accessibles
+                .requestMatchers("/api/hello").permitAll()
+                .anyRequest().authenticated()             // Tout le reste nécessite un token
+        );
+
+        return http.build();
+    }
+}
