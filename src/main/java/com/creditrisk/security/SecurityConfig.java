@@ -8,6 +8,33 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 
 @Configuration
+@EnableWebSecurity
+public class SecurityConfig {
+
+    @Bean
+    public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+
+        http
+            .csrf(csrf -> csrf.disable()) // pour l'API + H2
+            .authorizeHttpRequests(auth -> auth
+                .requestMatchers("/api/auth/**").permitAll()
+                .requestMatchers("/h2-console/**").permitAll() // <-- IMPORTANT
+                .anyRequest().authenticated()
+            )
+            .headers(headers -> headers
+                .frameOptions(frame -> frame.disable()) // <-- pour que H2 s'affiche (iframe)
+            );
+
+        return http.build();
+    }
+
+    @Bean
+    public PasswordEncoder passwordEncoder() {
+        return new org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder();
+    }
+}
+
+/*@Configuration
 public class SecurityConfig {
 	
 	@Bean
@@ -30,7 +57,7 @@ public class SecurityConfig {
         return http.build();
     }
     
-}
+}*/
 /*
 @Configuration
 @EnableWebSecurity
